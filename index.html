@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>CONTROL | 期間管理</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="brand login-brand"><span class="brand-mark">C</span><div><strong>CONTROL</strong><small>PERSONAL CONTROL SYSTEM</small></div></div>
+    <p class="eyebrow">SECURE ACCESS</p>
+    <h1>ログイン</h1>
+    <p class="login-description">登録したユーザーIDとパスワードを入力してください。</p>
+    <form id="loginForm">
+      <label>ユーザーID<input id="loginUsername" type="text" autocomplete="username" required minlength="3" maxlength="20" placeholder="ユーザーID"></label>
+      <label>パスワード<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="パスワード"></label>
+      <button class="submit-btn login-submit" id="loginButton" type="submit">ログイン</button>
+      <p class="login-error" id="loginError" role="alert"></p>
+    </form>
+    <button class="text-btn auth-switch-btn" id="showRegisterBtn" type="button">招待コードをお持ちの方はこちら（新規登録）</button>
+    <form id="registerForm" class="hidden">
+      <p class="eyebrow register-eyebrow">CREATE MEMBER ACCOUNT</p>
+      <h2 class="register-title">被管理者登録</h2>
+      <p class="login-description">管理者から受け取った招待コードを入力してください。</p>
+      <label>招待コード<input id="registerCode" type="text" required maxlength="8" placeholder="8桁の招待コード" autocomplete="off"></label>
+      <label>ユーザーID<input id="registerUsername" type="text" required minlength="3" maxlength="20" placeholder="3〜20文字"></label>
+      <label>パスワード<input id="registerPassword" type="password" required minlength="10" placeholder="10文字以上" autocomplete="new-password"></label>
+      <button class="submit-btn login-submit" id="registerButton" type="submit">アカウントを作成</button>
+      <p class="login-error" id="registerError" role="alert"></p>
+      <button class="text-btn auth-switch-btn" id="backToLoginBtn" type="button">ログインに戻る</button>
+    </form>
+  </div>
+</section>
+<div class="app-shell hidden" id="appShell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">C</span><div><strong>CONTROL</strong><small>PERSONAL CONTROL SYSTEM</small></div></div>
+    <div class="header-actions"><span id="accountLabel"></span><button class="icon-btn" id="logoutBtn" aria-label="ログアウト">↪</button></div>
+  </header>
+
+  <main>
+    <div class="role-switch" id="roleDisplay">
+      <span class="role active" id="roleLabel">管理者</span>
+    </div>
+
+    <section class="hero-card">
+      <div class="status-row"><span class="status-dot"></span><span id="statusText">ACTIVE SESSION</span><span class="session-tag">SESSION 001</span></div>
+      <p class="eyebrow">CONTINUOUS DAYS</p>
+      <div class="days"><span id="elapsedDays">12</span><small>DAYS</small></div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-label"><span id="progressText">40% COMPLETE</span><span id="remainingLabel">18 DAYS LEFT</span></div>
+      <div class="countdown">
+        <div><strong id="remainDays">18</strong><small>日</small></div>
+        <i>:</i>
+        <div><strong id="remainHours">05</strong><small>時間</small></div>
+        <i>:</i>
+        <div><strong id="remainMinutes">32</strong><small>分</small></div>
+        <span class="countdown-caption">REMAINING</span>
+      </div>
+    </section>
+
+    <section class="date-grid">
+      <div class="date-card"><span>START DATE</span><strong id="startDate">2026.12.01</strong><small id="startTime">09:00</small></div>
+      <div class="date-card"><span>END DATE</span><strong id="endDate">2026.12.31</strong><small id="endTime">14:00</small></div>
+    </section>
+
+    <section class="panel calendar-panel">
+      <div class="section-heading"><div><p class="eyebrow">SCHEDULE</p><h2>カレンダー</h2></div><div class="month-nav"><button id="prevMonth">‹</button><strong id="monthTitle">2026年12月</strong><button id="nextMonth">›</button></div></div>
+      <div class="weekdays"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+      <div class="calendar" id="calendar"></div>
+      <div class="legend"><span><i class="legend-done"></i>過去の期間</span><span><i class="legend-active"></i>現在の期間</span><span><i class="legend-today"></i>今日</span></div>
+    </section>
+
+    <section class="panel action-panel">
+      <div class="section-heading"><div><p class="eyebrow">ACTIONS</p><h2>操作メニュー</h2></div><span class="lock-icon">◈</span></div>
+      <div id="managerActions" class="action-grid">
+        <button class="action-btn primary" id="extendBtn"><span>＋</span><b>期間を延長</b><small>日数・時間を追加</small></button>
+        <button class="action-btn" id="shortenBtn"><span>－</span><b>期間を短縮</b><small>日数・時間を減らす</small></button>
+        <button class="action-btn wide" id="permitBtn"><span>◇</span><b>解除許可を出す</b><small>被管理者の解除ボタンを有効化</small></button>
+        <button class="action-btn wide subtle" id="newSessionBtn"><span>＋</span><b>新しい期間を設定</b><small>待機中に次の期間を開始</small></button>
+        <button class="action-btn wide" id="inviteBtn"><span>⌁</span><b>被管理者を招待</b><small>招待コードを発行・コピー</small></button>
+      </div>
+      <div id="memberActions" class="action-grid hidden">
+        <button class="action-btn primary wide" id="memberExtendBtn"><span>＋</span><b>期間を延長</b><small>日数・時間を追加</small></button>
+        <button class="release-btn" id="releaseBtn" disabled><span>解除する</span><small id="releaseHelp">期間満了または管理者の許可で有効になります</small></button>
+      </div>
+      <p class="demo-note">期間データはSupabaseに保存され、同じペアの端末間で共有されます。</p>
+    </section>
+
+    <section class="panel stats-panel">
+      <div class="section-heading"><div><p class="eyebrow">YOUR RECORD</p><h2>禁欲記録の統計</h2></div><span class="stats-badge">STATS</span></div>
+      <div class="stats-grid">
+        <div class="stat-card"><small>累計実績日数</small><strong id="statTotalDays">0<span>日</span></strong></div>
+        <div class="stat-card"><small>最長継続記録</small><strong id="statBestDays">0<span>日</span></strong></div>
+        <div class="stat-card"><small>平均継続日数</small><strong id="statAverageDays">0<span>日</span></strong></div>
+        <div class="stat-card"><small>完了回数</small><strong id="statCompleted">0<span>回</span></strong></div>
+      </div>
+      <div class="stats-current"><span>現在の継続日数</span><b id="statCurrentDays">—</b></div>
+      <p class="stats-note">途中解除した期間は、予定終了日ではなく実際の解除日時までを集計します。</p>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="section-heading"><div><p class="eyebrow">ACTIVITY LOG</p><h2>延長・短縮の履歴</h2></div><button class="text-btn" id="historyBtn">すべて見る</button></div>
+      <div id="historyList" class="history-list">
+        <div class="history-item"><span class="history-icon">↗</span><div><b>期間を設定</b><small>管理者 · 2026/12/01 09:00</small></div><em>開始</em></div>
+        <div class="history-item"><span class="history-icon">＋</span><div><b>期間を延長</b><small>被管理者 · 2026/12/05 20:14</small></div><em>＋24時間</em></div>
+      </div>
+    </section>
+  </main>
+  <nav class="bottom-nav"><button class="nav-item active"><span>▦</span>ホーム</button><button class="nav-item" id="navHistory"><span>◷</span>履歴</button><button class="nav-item" id="navSettings"><span>⚙</span>設定</button></nav>
+</div>
+
+<div class="modal-backdrop hidden" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head"><div><p class="eyebrow" id="modalEyebrow">UPDATE SESSION</p><h2 id="modalTitle">期間を延長</h2></div><button class="close-btn" id="closeModal">×</button></div>
+    <p class="modal-description" id="modalDescription">追加する日数と時間を指定してください。</p>
+    <div class="field-row" id="durationFields">
+      <label>日数<input type="number" id="daysInput" min="0" max="365" value="1"></label>
+      <label>時間<input type="number" id="hoursInput" min="0" max="23" value="0"></label>
+    </div>
+    <div class="field-row hidden" id="datetimeFields">
+      <label>開始日時<input type="datetime-local" id="newStart"></label>
+      <label>終了日時<input type="datetime-local" id="newEnd"></label>
+    </div>
+    <div class="modal-summary" id="modalSummary">変更内容：＋1日</div>
+    <button class="submit-btn" id="modalSubmit">変更を確定</button>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="inviteBackdrop">
+  <div class="modal">
+    <div class="modal-head"><div><p class="eyebrow">MEMBER INVITATION</p><h2>被管理者を招待</h2></div><button class="close-btn" id="closeInviteModal">×</button></div>
+    <p class="modal-description" id="inviteDescription">招待コードを発行してください。有効期限は発行から24時間です。</p>
+    <div class="invite-code-box hidden" id="inviteCodeBox">
+      <span>INVITATION CODE</span>
+      <strong id="inviteCodeText">--------</strong>
+      <small id="inviteExpiry"></small>
+      <button class="submit-btn" id="copyInviteBtn" type="button">コードをコピー</button>
+    </div>
+    <button class="submit-btn" id="createInviteBtn" type="button">招待コードを発行</button>
+    <p class="login-error" id="inviteError" role="alert"></p>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="passwordBackdrop">
+  <div class="modal">
+    <div class="modal-head"><div><p class="eyebrow">ACCOUNT SECURITY</p><h2>パスワード変更</h2></div><button class="close-btn" id="closePasswordModal" type="button">×</button></div>
+    <p class="modal-description">本人確認のため現在のパスワードを入力してください。</p>
+    <form id="passwordForm">
+      <label class="password-label">現在のパスワード<input id="passwordCurrent" type="password" autocomplete="current-password" required></label>
+      <label class="password-label">新しいパスワード<input id="passwordNew" type="password" autocomplete="new-password" minlength="10" required placeholder="10文字以上"></label>
+      <label class="password-label">新しいパスワード（確認）<input id="passwordConfirm" type="password" autocomplete="new-password" minlength="10" required placeholder="もう一度入力"></label>
+      <p class="login-error" id="passwordError" role="alert"></p>
+      <button class="submit-btn" id="passwordSubmit" type="submit">パスワードを変更</button>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
