@@ -1,6 +1,6 @@
 // Supabase接続設定：Project URLとPublishable keyを設定してください。
-const SUPABASE_URL = "https://zubsfzbuwqntuhdyhsjj.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://zubsfzbuqwntuhdyhsjj.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_GyxukQ8e2mIpPw0XjV1Omg_j-ZOxNr_";
 
 const $ = (id) => document.getElementById(id);
 const state = {
