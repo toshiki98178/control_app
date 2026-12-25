@@ -1,6 +1,6 @@
 // Supabase接続設定：Project URLとPublishable keyを設定してください。
-const SUPABASE_URL = "https://zubsfzbuqwntuhdyhsjj.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_GyxukQ8e2mIpPw0XjV1Omg_j-ZOxNr_";
+const SUPABASE_URL = "https://zubsfzbuwqntuhdyhsjj.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -11,6 +11,7 @@ let supabaseClient = null;
 let currentProfile = null;
 let realtimeChannel = null;
 let refreshInProgress = false;
+let pendingReleasePin = null;
 
 const pad = (n) => String(n).padStart(2, "0");
 const fmtDate = (d) => `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
@@ -334,12 +335,53 @@ $("permitBtn").onclick=async()=>{
     if(error)throw error; await addHistory(next?"解除許可を付与":"解除許可を取消",next?"許可":"取消",{before_end:state.end.toISOString(),after_end:state.end.toISOString(),change_text:"終了日時の変更なし"}); await loadSharedData(true);toast(next?"解除許可を出しました":"解除許可を取り消しました");
   } catch(error){console.error(error);toast("変更を保存できませんでした。SQL設定を確認してください。");}
 };
+async function callAuthedFunction(name, body) {
+  const {data:{session}} = await supabaseClient.auth.getSession();
+  if (!session) throw new Error("ログイン状態を確認できません。再ログインしてください。");
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
+    method:"POST", headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":`Bearer ${session.access_token}`},
+    body:JSON.stringify(body || {})
+  });
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok || !result.success) throw new Error(result.error || "処理に失敗しました。");
+  return result;
+}
 $("releaseBtn").onclick=async()=>{
   if($("releaseBtn").disabled||!state.sessionId)return;
-  if(!confirm("本当に解除しますか？\nこの操作で現在の期間が終了します。"))return;
-  try {const {error}=await supabaseClient.from("sessions").update({status:"completed",released_at:new Date().toISOString()}).eq("id",state.sessionId);
-    if(error)throw error;await addHistory("期間を解除","解除",{before_end:state.end.toISOString(),after_end:state.end.toISOString(),released_at:new Date().toISOString(),change_text:"実際の解除日時を記録"});await loadSharedData(true);toast("期間を終了しました");
-  } catch(error){console.error(error);toast("解除を保存できませんでした。SQL設定を確認してください。");}
+  if(!confirm("本当に解除しますか？\n次の画面で管理者が設定した暗証番号を表示します。"))return;
+  const button=$("releaseBtn"); button.disabled=true;
+  try {
+    const result=await callAuthedFunction("reveal-release-pin",{});
+    pendingReleasePin=result.pin;
+    $("releasePinText").textContent=result.pin;
+    $("releasePinError").textContent="";
+    $("releasePinBackdrop").classList.remove("hidden");
+  } catch(error) { console.error(error); toast(error.message || "暗証番号を取得できませんでした。"); }
+  finally { update(); }
+};
+$("completeReleaseBtn").onclick=async()=>{
+  if(!pendingReleasePin||!state.sessionId)return;
+  const button=$("completeReleaseBtn"); button.disabled=true; button.textContent="解除処理中…";
+  try {
+    const releasedAt=new Date().toISOString();
+    const {error}=await supabaseClient.from("sessions").update({status:"completed",released_at:releasedAt}).eq("id",state.sessionId);
+    if(error)throw error;
+    await addHistory("期間を解除","解除",{before_end:state.end.toISOString(),after_end:state.end.toISOString(),released_at:releasedAt,change_text:"実際の解除日時を記録"});
+    pendingReleasePin=null; $("releasePinBackdrop").classList.add("hidden");
+    await loadSharedData(true); toast("期間を終了しました");
+  } catch(error){console.error(error);$("releasePinError").textContent=error.message||"解除を保存できませんでした。";}
+  finally {button.disabled=false;button.textContent="確認して解除を完了する";}
+};
+$("cancelReleaseBtn").onclick=()=>{pendingReleasePin=null;$("releasePinBackdrop").classList.add("hidden");};
+$("pinSettingsBtn").onclick=()=>{$("releasePinInput").value="";$("pinSettingsError").textContent="";$("pinSettingsBackdrop").classList.remove("hidden");};
+$("closePinSettings").onclick=()=>$("pinSettingsBackdrop").classList.add("hidden");
+$("saveReleasePin").onclick=async()=>{
+  const pin=$("releasePinInput").value;
+  if(!/^\d{4}$/.test(pin)){$("pinSettingsError").textContent="暗証番号は半角数字4桁で入力してください。";return;}
+  const button=$("saveReleasePin");button.disabled=true;button.textContent="保存中…";
+  try {await callAuthedFunction("set-release-pin",{pin});$("pinSettingsBackdrop").classList.add("hidden");toast("解除用暗証番号を保存しました");}
+  catch(error){$("pinSettingsError").textContent=error.message||"保存できませんでした。";}
+  finally{button.disabled=false;button.textContent="暗証番号を保存";}
 };
 $("closeModal").onclick=closeModal;
 $("modalBackdrop").onclick=e=>{if(e.target===$("modalBackdrop"))closeModal();};

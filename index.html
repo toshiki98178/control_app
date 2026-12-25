@@ -81,6 +81,7 @@
         <button class="action-btn wide" id="permitBtn"><span>◇</span><b>解除許可を出す</b><small>被管理者の解除ボタンを有効化</small></button>
         <button class="action-btn wide subtle" id="newSessionBtn"><span>＋</span><b>新しい期間を設定</b><small>待機中に次の期間を開始</small></button>
         <button class="action-btn wide" id="inviteBtn"><span>⌁</span><b>被管理者を招待</b><small>招待コードを発行・コピー</small></button>
+        <button class="action-btn wide" id="pinSettingsBtn"><span>▣</span><b>解除用暗証番号を設定</b><small>4桁の番号を登録・変更</small></button>
       </div>
       <div id="memberActions" class="action-grid hidden">
         <button class="action-btn primary wide" id="memberExtendBtn"><span>＋</span><b>期間を延長</b><small>日数・時間を追加</small></button>
@@ -155,6 +156,25 @@
       <p class="login-error" id="passwordError" role="alert"></p>
       <button class="submit-btn" id="passwordSubmit" type="submit">パスワードを変更</button>
     </form>
+  </div>
+</div>
+<div class="modal-backdrop hidden" id="pinSettingsBackdrop">
+  <div class="modal">
+    <div class="modal-head"><div><p class="eyebrow">RELEASE SECURITY</p><h2>解除用暗証番号</h2></div><button class="close-btn" id="closePinSettings" type="button">×</button></div>
+    <p class="modal-description">被管理者が解除手続きを進めたときに表示する4桁の番号を設定します。番号はGitHubのソースコードには保存されません。</p>
+    <label class="password-label">4桁の暗証番号<input id="releasePinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000" autocomplete="off" required></label>
+    <p class="login-error" id="pinSettingsError" role="alert"></p>
+    <button class="submit-btn" id="saveReleasePin" type="button">暗証番号を保存</button>
+  </div>
+</div>
+<div class="modal-backdrop hidden" id="releasePinBackdrop">
+  <div class="modal">
+    <div class="modal-head"><div><p class="eyebrow">RELEASE CONFIRMATION</p><h2>解除用暗証番号</h2></div></div>
+    <p class="modal-description">管理者が設定した解除用暗証番号です。内容を確認してから解除を完了してください。</p>
+    <div class="invite-code-box"><span>RELEASE PIN</span><strong id="releasePinText">••••</strong></div>
+    <p class="login-error" id="releasePinError" role="alert"></p>
+    <button class="submit-btn" id="completeReleaseBtn" type="button">確認して解除を完了する</button>
+    <button class="text-btn" id="cancelReleaseBtn" type="button" style="width:100%;padding:14px">キャンセル</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
